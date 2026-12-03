@@ -6,8 +6,7 @@ VFiasco is an automated test suite for validating PCI device passthrough
 using libvirt/QEMU on Linux hosts. It covers the full lifecycle of SR-IOV NIC
 virtual function (VF) and PF passthrough to virtual machines: boot, reboot,
 shutdown, suspend/resume, hotplug/unplug, live migration, failover VF,
-hugepages, NUMA, VLAN,
-and more. GPU PF passthrough (NVIDIA A10, L4, GraceHopper H100) is also supported.
+hugepages, NUMA, VLAN, and more. and more. GPU PF passthrough (NVIDIA A10, L4, GraceHopper H100) is also supported.
 
 VFiasco is derived from the Red Hat KVM QE team's test framework,
 originally developed by the **Beijing QE team**. The NIC SR-IOV
@@ -17,28 +16,26 @@ largely refactored using claude-sonnet-4-6.
 ## What it tests
 
 - **Device assignment** — boot a VM with one or more PF/VF devices and verify
-  they are visible inside the guest via `lspci`
+  they are visible inside the guest via `lspci`.
 - **Hotplug / hotunplug** — attach and detach VFs while the VM is running,
-  with in-guest verification
+  with in-guest verification.
 - **Live migration** — migrate a running VM with a VF attached, including
-  failover VF (active-backup NIC), postcopy scenarios, and migration under
-  iperf3 network workload (dirty page stress)
+  failover VF (active-backup NIC), vGPU, and migration under
+  iperf3 network workload (dirty page stress).
 - **SR-IOV lifecycle** — create/destroy VFs, change VF count while in use,
-  unbind/rebind PF driver, VF token validation
+  unbind/rebind PF driver, VF token validation.
 - **Guest network** — ping connectivity through the VF, MAC address changes
   (with and without VF trust mode), VLAN and macvtap configurations,
-  irqbalance, NUMA affinity
+  irqbalance, NUMA affinity.
 - **Suspend / resume** — suspend the VM to memory (S3) and resume, with
-  device re-enumeration and network connectivity checks
+  device re-enumeration and network connectivity checks.
 - **Stress** — repeated hotplug (100x/500x), repeated VM create/destroy,
-  large-memory guests, memory leak detection
+  large-memory guests, memory leak detection.
 
 ## How it works
 
 VFiasco uses **libvirt** to manage VMs and **SSH** (`sshpass` + OpenSSH) to run commands
-inside the guest. Before each test it calls `prepare_domain()` which creates
-the VM automatically from a CentOS Stream 10 cloud image if it does not already
-exist. Device fields (`max_vfs`, `exclusive_iommu`, `device_pattern`, ...) are
+inside the guest. Before the first run, the guest VM must be provisioned with `utils/setup_domain.py` (e.g. CentOS Stream 10 from a cloud image), or installed via kickstart by setting `install_tree` in `domains.ini`. Device fields (`max_vfs`, `exclusive_iommu`, `device_pattern`, ...) are
 discovered from sysfs at startup — the only configuration required is the
 PCI address, the expected kernel driver, and an optional in-guest ping target.
 
@@ -104,13 +101,15 @@ More examples in [Examples](docs/EXAMPLES.md).
 ## Usage
 
 Before running any test, `vfiasco.py` performs a **pretest check** that verifies:
-- Required binaries are present (`sshpass`, `virsh`, `virt-xml`, `ip`)
-- `vfio-pci` kernel module is loadable
-- `--device_name` exists in `host_devices.ini` and its `device_addr` is present in sysfs
-- `--domain` exists in `domains.ini`; `--feature`, `--machine_type`, `--bios` are valid values
-- `--domain` is defined in libvirt (`virsh list --all`) and its disk image exists on disk
-- IOMMU is enabled in the kernel cmdline (x86 only — aarch64 SMMU is always on)
-- Libvirt modular daemons are available (`virtqemud`, `virtnetworkd`, `virtstoraged`, `virtnodedevd`)
+- Required binaries are present (`sshpass`, `virsh`, `virt-xml`, `ip`).
+- `vfio-pci` kernel module is loadable.
+- `--device_name` exists in `host_devices.ini` and its `device_addr` is present in sysfs.
+- `--domain` exists in `domains.ini`; `--feature`, `--machine_type`, `--bios` are valid values.
+- `--domain` is defined in libvirt (`virsh list --all`) and its disk image exists on disk.
+- IOMMU is enabled in the kernel cmdline (x86 only — aarch64 SMMU is always on).
+- Libvirt modular daemons are available (`virtqemud`, `virtnetworkd`, `virtstoraged`, `virtnodedevd`).
+- `--machine_type virt` requires `--bios ovmf`.
+- The custom QEMU binary must exist and be executable.
 
 The check aborts with a clear error and install hint if any hard requirement is missing.
 Use `--check` to run the pretest check alone without starting any tests.
@@ -122,7 +121,7 @@ Options:
   --feature       pf | vf | vgpu | mdev_vgpu
   --device_name   section name from host_devices.ini  (e.g. igb_nic)
   --domain        domain section from domains.ini  (e.g. centos10)
-  --machine_type  q35 | pc | virt
+  --machine_type  q35 | pc | virt (default: depends on the host architecture)
   --bios          seabios | ovmf  (default: ovmf for q35/virt, seabios for pc)
   --test_list     comma-separated list of test names, or "all_test" to run
                   the full sequence
@@ -135,7 +134,7 @@ Options:
   --qemu_bin      path to a custom QEMU binary (overrides config file
                   and auto-detection from $PATH)
   --iommufd       run all tests using the iommufd VFIO backend
-                  (requires kernel CONFIG_IOMMUFD, libvirt >= 12.2.0, QEMU >= 7.2)
+                  (requires kernel CONFIG_IOMMUFD, libvirt >= 12.2.0, QEMU >= 7.2) See IOMMUFD section for more information.
                   automatically enabled when the domain has platform=grace
   -V, --version   print version and exit
   -h, --help      show this message
@@ -153,4 +152,5 @@ Options:
 - [Migration](docs/MIGRATION.md) — live migration setup, NFS modes, adaptive downtime
 - [iommufd](docs/IOMMUFD.md) — iommufd VFIO backend setup and version requirements
 - [NVIDIA vGPU](docs/VGPU.md) — NVIDIA SR-IOV vGPU setup, GRID driver, test workflow
-- [GraceHopper](docs/GRACEHOPPER.md) — H100 GPU passthrough, domain topology, SMMUv3
+- [Grace](docs/GRACE.md) — H100 (v)GPU passthrough, Grace Blackwell vGPU, Vera Rubin vGPU, domain topology, SMMUv3
+- [TODO](docs/TODO.md) — items that are identified and will be added in the future.

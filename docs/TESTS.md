@@ -207,4 +207,4 @@ See [NVIDIA vGPU](VGPU.md) for setup instructions.
 
 ---
 
-See also: [TTW](TTW.md) | [Migration](MIGRATION.md) | [iommufd backend](IOMMUFD.md) | [NVIDIA vGPU](VGPU.md) | [GraceHopper H100 GPU](GRACEHOPPER.md)
+See also: [TTW](TTW.md) | [Migration](MIGRATION.md) | [iommufd backend](IOMMUFD.md) | [NVIDIA vGPU](VGPU.md) | [Grace](GRACE.md)

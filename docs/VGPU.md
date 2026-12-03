@@ -100,4 +100,4 @@ python3 vfiasco.py \
 
 ---
 
-See also: [Setup](SETUP.md) | [Configuration](CONFIGURATION.md) | [Tests](TESTS.md) | [GraceHopper H100 GPU](GRACEHOPPER.md)
+See also: [Setup](SETUP.md) | [Configuration](CONFIGURATION.md) | [Tests](TESTS.md) | [Grace](GRACE.md)
