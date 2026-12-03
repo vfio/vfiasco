@@ -507,18 +507,6 @@ def get_process_res_memory(dst_file, process_name=None):
     return process_res_memory
 
 
-def run_netperf_test(_arch="x86_64"):
-    if _arch == "x86_64":
-        netperf_package = "http://download.eng.rdu2.redhat.com/brewroot/vol/rhel-8/packages/netperf/2.7.0/5.el8eng/x86_64/netperf-2.7.0-5.el8eng.x86_64.rpm"
-    commands.getoutput("dnf install -y %s" % netperf_package)
-    netperf_test = commands.getstatusoutput("netserver")
-    netperf_host_log = os.path.join(paths.TEST_DIR, "netperf_host.log")
-    files.create(netperf_host_log)
-    with open(netperf_host_log, "a+") as f:
-        f.write(str(netperf_test))
-    return netperf_test
-
-
 def install_sshpass_rpm(_arch="x86_64"):
     cmd_result = commands.getstatusoutput("dnf install -y sshpass")
     if cmd_result[0] != 0:
@@ -1292,14 +1280,60 @@ def running_executive_file(executive_file, *args):
     return cmd_output
 
 
+def _get_os_release():
+    os_release = {}
+    try:
+        with open("/etc/os-release") as f:
+            for line in f:
+                if "=" in line:
+                    key, value = line.strip().split("=", 1)
+                    os_release[key] = value.strip('"')
+    except OSError as err:
+        log.error("Failed to read /etc/os-release: %s" % err)
+    return os_release
+
+
+def install_epel_repo():
+    """Install the EPEL repository on RHEL hosts.
+
+    Returns True if EPEL was installed (or already present), False otherwise.
+    """
+    if is_installed("epel-release") == 0:
+        return True
+    os_release = _get_os_release()
+    if os_release.get("ID") != "rhel":
+        log.info("EPEL repository is only installed automatically on RHEL hosts")
+        return False
+    major = os_release.get("VERSION_ID", "").split(".")[0]
+    if not major.isdigit():
+        log.error("Could not determine the RHEL major version")
+        return False
+    epel_rpm = (
+        "https://dl.fedoraproject.org/pub/epel/epel-release-latest-%s.noarch.rpm"
+        % major
+    )
+    log.info("Installing the EPEL repository: %s" % epel_rpm)
+    cmd_result = commands.getstatusoutput("dnf install -y %s" % epel_rpm)
+    if cmd_result[0] != 0:
+        log.error(cmd_result[1])
+        log.error("Failed to install the EPEL repository")
+        return False
+    log.info("Installed the EPEL repository successfully")
+    return True
+
+
 def get_aer_tool():
     if is_installed("aer-inject") == 0:
         log.info("aer-inject is already installed")
         return True
     cmd_result = commands.getstatusoutput("dnf install -y aer-inject")
     if cmd_result[0] != 0:
+        log.info("aer-inject not available in the enabled repositories, trying EPEL")
+        if install_epel_repo():
+            cmd_result = commands.getstatusoutput("dnf install -y aer-inject")
+    if cmd_result[0] != 0:
         log.error(cmd_result[1])
-        log.error("Failed to install aer-inject rpm")
+        log.error("Failed to install aer-inject rpm (RHEL hosts need EPEL)")
         return False
     log.info("Installed aer-inject rpm successfully")
     return True

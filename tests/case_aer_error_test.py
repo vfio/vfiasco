@@ -54,11 +54,18 @@ def run(feature, device_name, domain_name, machine_type, bios, numpfs=1, numvfs=
         paths.TEST_DIR, "inject_aer_mixed-corr-nonfatal_%s_%s" % (device_name, feature)
     )
 
-    log.info("======== load aer software error injector module ========")
-    host.modprobe_driver("aer-inject")
-
     log.info("======== get aer error injector tool test ========")
-    host.get_aer_tool()
+    if not host.get_aer_tool():
+        log.info("CANCEL - aer-inject tool is not available on the host")
+        log.remove_handler()
+        return "Cancel"
+
+    log.info("======== load aer software error injector module ========")
+    if host.modprobe_driver("aer-inject")[0] != 0:
+        log.info("CANCEL - failed to load the aer-inject kernel module")
+        log.remove_handler()
+        return "Cancel"
+
     files.create(temp_inject_aer_error_script)
     files.replace(
         inject_aer_error_script,
