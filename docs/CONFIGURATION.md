@@ -15,6 +15,8 @@ config/hosts/                    # per-host overrides (gitignored)
     domains.ini
   ryzen/
     host_devices.ini
+/etc/vfiasco/                     # machine-wide override (highest priority)
+  host_devices.ini
 ```
 
 The hostname is detected automatically via `socket.gethostname()`.
@@ -24,6 +26,11 @@ first (`config/hosts/myhost/`), then the full name
 When a host-specific file exists it is used instead of the default —
 there is no merging. Callers do not need to change; the resolution
 happens transparently inside `config_parser()`.
+
+A machine-wide override can also be placed in `/etc/vfiasco/`. This
+directory is checked **before** the per-host `config/hosts/<hostname>/`
+directories, so a file there takes precedence over both the per-host
+overrides and the shipped defaults.
 
 ---
 
