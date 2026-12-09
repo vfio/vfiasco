@@ -18,7 +18,7 @@ XML_DIR = _p["domain_xml_dir"]
 UTILS_DIR = _p["utils_dir"]
 OUTPUT_DIR = _p["output_dir"]
 
-OUTPUT_IMAGE_DIR = OUTPUT_DIR + "/images"
+OUTPUT_IMAGE_DIR = _p.get("image_dir", OUTPUT_DIR + "/images")
 
 # Per-run directories — set by init_run(), derived from RUN_DIR
 RUN_DIR = None

@@ -162,6 +162,34 @@ def run(cmd, check=True, **kwargs):
     return subprocess.run(cmd, shell=True, check=check, **kwargs)
 
 
+def start_services():
+    """Start libvirt services and the default network."""
+    monolithic = (
+        subprocess.run(
+            "systemctl is-enabled --quiet libvirtd || systemctl is-active --quiet libvirtd 2>/dev/null",
+            shell=True,
+        ).returncode
+        == 0
+    )
+
+    units = (
+        ["libvirtd"]
+        if monolithic
+        else ["virtqemud.socket", "virtstoraged.socket", "virtnetworkd.socket"]
+    )
+
+    for unit in units:
+        run(f"systemctl enable --now {unit}", check=False)
+
+    run(
+        "virsh net-info default >/dev/null 2>&1 || "
+        "virsh net-define /usr/share/libvirt/networks/default.xml",
+        check=False,
+    )
+    run("virsh net-autostart default 2>/dev/null", check=False)
+    run("virsh net-start default 2>/dev/null", check=False)
+
+
 def _generate_grace_xml(name, image_file, mac_addr, memory_kib, vcpus):
     """Generate a libvirt domain XML for a GraceHopper (aarch64 + SMMUv3) domain.
 
@@ -596,6 +624,7 @@ def setup_domain(domain_name, arch=None, machine_type=None, dry_run=False):
     if dry_run:
         print("[dry-run] No changes made.")
         return
+    start_services()
 
     # ── 1. Download base cloud image ─────────────────────────────────────────
     if not os.path.exists(base_image):
