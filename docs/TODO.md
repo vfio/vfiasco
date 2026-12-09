@@ -25,7 +25,6 @@ into CI where possible.
 
 - **AMD vGPU support** - AMD GIM-based vGPU passthrough - [LNXVAST-3204](https://redhat.atlassian.net/browse/LNXVAST-3204), [RHEL-215581](https://redhat.atlassian.net/browse/RHEL-215581)
 - **NVIDIA vGPU migration** - live migration with NVIDIA vGPU devices (mdev and SR-IOV) - [RHEL-155022](https://redhat.atlassian.net/browse/RHEL-155022), [RHEL-240794](https://redhat.atlassian.net/browse/RHEL-240794)
-- **NVIDIA vGPU on Vera Rubin** - [VOYAGER-818](https://redhat.atlassian.net/browse/VOYAGER-818), [VOYAGER-1057](https://redhat.atlassian.net/browse/VOYAGER-1057)
 
 ### New platforms
 
