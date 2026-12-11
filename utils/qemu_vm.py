@@ -1138,52 +1138,6 @@ class VM(object):
         else:
             return False
 
-    def install_netperf(
-        self, session, install_netperf_cmd, path="~/install_netperf.sh"
-    ):
-        create_netperf_script_cmd = "echo '%s' > %s" % (install_netperf_cmd, path)
-        session.execute_command(create_netperf_script_cmd)
-        log.info(
-            "============= install netperf in the %s =============" % self.domain_name
-        )
-        install_netperf_cmd = "chmod +007 %s && bash %s" % (path, path)
-        install_netperf_result = session.get_output_status(install_netperf_cmd)
-        if install_netperf_result[0] != 0:
-            log.info("install netperf fails")
-            return False
-        return True
-
-    def create_netserver(self, session):
-        cmd = "netserver"
-        log.info(
-            "============= start a netserver in the %s =============" % self.domain_name
-        )
-        result = session.get_output_status(cmd)
-        output = result[1].decode().strip()
-        status = result[0]
-        time.sleep(3)
-        log.debug("create the netserver: %s" % output)
-        if status != 0:
-            log.info("setup netserver fails due to %s" % output)
-            return False
-        return True
-
-    def run_tcp_stream_test(self, session, ip_address):
-        log.info(
-            "============= run tcp stream + netperf test in the %s ============="
-            % self.domain_name
-        )
-        netperf_test_info = session.get_output_status(
-            "netperf -H %s -c -C -t tcp_stream -f m -l 180s -- -m 1024" % ip_address
-        )
-        status = netperf_test_info[0]
-        output = netperf_test_info[1].decode().strip()
-        log.debug("The tcp stream test output: \n%s " % output)
-        if status != 0:
-            log.info("run tcp stream netperf test fails")
-            return False
-        return True
-
     def run_stress_test(self, session, memory_stress="5368709120"):
         log.info(
             "============= run stress-ng test in the %s ============="
@@ -1341,21 +1295,6 @@ class VM(object):
                     return False
         log.error("could not parse fio bandwidth from output")
         return False
-
-    def run_wget_test(self, session, _arch="x86_64"):
-        if _arch == "x86_64":
-            netperf_package = "http://download.eng.pek2.redhat.com/brewroot/vol/rhel-8/packages/netperf/2.7.0/5.el8eng/x86_64/netperf-2.7.0-5.el8eng.x86_64.rpm"
-        netperf_package_path = "/home/"
-        if session.get_output_status("rpm -q wget")[0] != 0:
-            session.execute_command("yum -y install wget")
-        wget_test_result = session.get_output_status(
-            "wget -P %s %s" % (netperf_package_path, netperf_package)
-        )
-        log.info(wget_test_result[1].decode())
-        if wget_test_result[0] != 0:
-            log.info("wget test fails")
-            return False
-        return True
 
     def get_net_virt_dev_ifname(self, session):
         cmd = "ls /sys/bus/virtio/drivers/virtio_net/virtio*/net/ 2>/dev/null"

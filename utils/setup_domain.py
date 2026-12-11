@@ -112,7 +112,6 @@ GUEST_PACKAGES = [
     "stress-ng",  # memory stress during migration
     "fio",  # NVMe I/O tests
     "iperf3",  # migration network stress
-    "wget",  # netperf package download
     "openssh-server",
 ]
 

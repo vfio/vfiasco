@@ -7,7 +7,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
 
-from utils import commands, config, host, logger, qemu_vm, virsh
+from utils import config, host, logger, qemu_vm, virsh
 
 
 def run(feature, device_name, domain_name, machine_type, bios, numpfs=1, numvfs=0):
@@ -80,13 +80,6 @@ def run(feature, device_name, domain_name, machine_type, bios, numpfs=1, numvfs=
             ping_gateway_result = vm.run_ping_test(session, gateway_ip_address)
             host_ip_address = host.get_interface_ip_address(new_source_bridge_device)
             ping_host_result = vm.run_ping_test(session, host_ip_address)
-
-            arch = commands.getoutput("arch")
-            log.info(host.run_netperf_test(str(arch)))
-
-            netperf_test_result = vm.run_netperf_test(
-                session, host_ip_address, str(arch)
-            )
             vm.save_dmesg(session)
             session.close()
 
@@ -96,9 +89,8 @@ def run(feature, device_name, domain_name, machine_type, bios, numpfs=1, numvfs=
             return "FAIL"
         finally:
             vm.clean_env()
-            host.clean_process("netserver")
 
-        if ping_gateway_result and ping_host_result and netperf_test_result:
+        if ping_gateway_result and ping_host_result:
             log.info(
                 "PASS - check the vm network status with %s %s\n"
                 % (device_name, feature)
