@@ -10,7 +10,7 @@ dnf install -y \
   libvirt-client virt-install qemu-kvm \
   sshpass pciutils \
   iproute ethtool NetworkManager \
-  netperf iperf3 fio \
+  iperf3 fio \
   util-linux openssh nfs-utils numactl \
   aer-inject
 ```
@@ -25,7 +25,6 @@ dnf install -y \
 | `iproute` | `ip`, `devlink` | Network interface and SR-IOV management |
 | `ethtool` | `ethtool` | NIC driver and link info |
 | `NetworkManager` | `nmcli` | Connection configuration |
-| `netperf` | `netserver` | Network performance server (migration stress) |
 | `iperf3` | `iperf3` | Network throughput (migration stress) |
 | `fio` | `fio` | NVMe I/O tests |
 | `util-linux` | `uuidgen`, `dmesg` | Domain UUID generation, kernel log capture |
@@ -33,6 +32,16 @@ dnf install -y \
 | `nfs-utils` | `exportfs` | NFS export for migration shared disk |
 | `numactl` | `numactl` | NUMA policy tests |
 | `aer-inject` | `aer-inject` | PCIe AER error injection |
+
+> **RHEL hosts:** `aer-inject` is shipped in EPEL, not in the RHEL repositories.
+> Enable EPEL before installing it:
+>
+> ```bash
+> dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm
+> ```
+>
+> If `aer-inject` is missing, the AER test tries to install it and, on RHEL,
+> installs the EPEL repository automatically first.
 
 #### Optional — required only for specific tests
 
@@ -121,7 +130,7 @@ python3 utils/setup_domain.py --domain centos10 --dry-run
 ### Guest packages installed automatically
 
 `pciutils`, `net-tools`, `iproute`, `ethtool`, `numactl`,
-`irqbalance`, `stress-ng`, `fio`, `iperf3`, `wget`, `openssh-server`
+`irqbalance`, `stress-ng`, `fio`, `iperf3`, `openssh-server`
 
 ### Using a pre-existing VM
 

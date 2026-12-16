@@ -4354,7 +4354,7 @@ def vf_token_test(feature, device_name, domain, machine_type, bios):
 
 def check_pci_aer_error_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature != "vf":
+    if feature not in ("pf", "vf"):
         files.append_content(
             log_file,
             "%s | CANCEL - check %s %s aer error test in %s domain"
@@ -4366,8 +4366,12 @@ def check_pci_aer_error_test(feature, device_name, domain, machine_type, bios):
             ),
         )
         return "Cancel"
-    numvfs = 1
-    numpfs = 0
+    if feature == "pf":
+        numpfs = 1
+        numvfs = 0
+    else:
+        numpfs = 0
+        numvfs = 1
     test_result = case_aer_error_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )

@@ -101,7 +101,6 @@ def _find_t7_in_range(lines, start, end, base_date):
     workload_patterns = [
         (r"send command 'ping\s", "ping"),
         (r"send command 'iperf3\s", "iperf3"),
-        (r"send command 'netperf\s", "netperf"),
         (r"send command '.*fio\s", "fio"),
         (r"send command '.*dd\s.*if=.*/dev/nvme", "dd"),
     ]

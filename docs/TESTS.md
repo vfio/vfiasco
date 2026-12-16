@@ -109,6 +109,11 @@ If either condition is absent the test reports CANCEL.  Known to work: mlx5/CX7.
 igb, i40e, and ixgbe VFs typically expose the sysfs file but the `aer-inject`
 module fails to deliver the error to those devices.
 
+The `aer-inject` userspace tool is installed at runtime if missing. On RHEL
+it comes from EPEL, which the test installs automatically when needed. If the
+tool cannot be installed or the kernel module cannot be loaded, the test
+reports CANCEL.
+
 ---
 
 ## INTx tests

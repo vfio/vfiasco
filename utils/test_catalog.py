@@ -280,7 +280,7 @@ TEST_LIST = [
     ("vf_token_test", "run the test about testing the token between vf and pf"),
     (
         "check_pci_aer_error_test",
-        "run the test about injecting the aer error into the vm with a vf",
+        "run the test about injecting the aer error into the vm with a pf or vf",
     ),
     (
         "boot_with_other_pfs_in_iommu_not_unbound",
