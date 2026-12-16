@@ -25,7 +25,7 @@ def _find_cfg_dir():
 _CFG_DIR = _find_cfg_dir()
 _HOSTNAME = socket.gethostname()
 _SHORT_HOSTNAME = _HOSTNAME.split(".")[0]
-_HOST_CFG_DIRS = []
+_HOST_CFG_DIRS = ["/etc/vfiasco/"]
 if _SHORT_HOSTNAME != _HOSTNAME:
     _HOST_CFG_DIRS.append(os.path.join(_CFG_DIR, "hosts", _SHORT_HOSTNAME))
     _HOST_CFG_DIRS.append(os.path.join(_CFG_DIR, "hosts", _HOSTNAME))
