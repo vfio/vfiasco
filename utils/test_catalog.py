@@ -358,47 +358,59 @@ TEST_LIST = [
     ),
 ]
 
-TEST_LOOPS = [
-    (
-        "tier1",
-        "Tier 1 (smoke)",
+# A loop is (label, [items]). An item is a test name or another loop name.
+LOOPS = {
+    # Reusable fragments - building blocks, not offered as --test_loop
+    "pci-lifecycle": ("PCI lifecycle", ["boot_test", "reboot_test", "shutdown_test"]),
+    "pci-hotplug": ("PCI hotplug", ["hotplug_test", "hotunplug_test"]),
+    "pci-validation": (
+        "VFIO validation",
+        ["vfio_repeated_device_use_test", "bar_alignment_test"],
+    ),
+    "pci-configuration": (
+        "PCI configuration",
+        ["boot_with_specified_addr_device", "balloon_compatible_test"],
+    ),
+    "pci-multifunction": (
+        "Multifunction passthrough",
+        ["boot_with_multifunction_device_test", "hotunplug_multifunc_device_test"],
+    ),
+    "pci-stress": (
+        "PCI hotplug / boot-shutdown / create-destroy stress",
         [
-            "check_network_status",
-            "boot_test",
-            "reboot_test",
-            "shutdown_test",
-            "hotplug_test",
-            "hotunplug_test",
-            "pf_vfs_test",
-            "boot_multidomain_test",
-            "boot_multi_nic_test",
-            "hotplug_multi_nic_test",
-            "hotunplug_multi_nic_test",
-            "vfio_repeated_device_use_test",
-            "bar_alignment_test",
+            "hotplug_and_hotunplug_500_times_test",
+            "start_shutdown_with_device_100_times_test",
+            "create_destroy_guest_with_device_100_times_test",
         ],
     ),
-    (
-        "tier2",
-        "Tier 2 (functional)",
+    "hotplug-repeat": (
+        "Repeated hotplug (3x, 100x)",
+        ["hotplug_and_hotunplug_test", "hotplug_and_hotunplug_100_times_test"],
+    ),
+    "network-smoke": ("Network smoke", ["check_network_status"]),
+    "network-configuration": (
+        "Network configuration",
         [
-            "create_max_vfs_test",
-            "boot_with_specified_addr_device",
-            "boot_with_multifunction_device_test",
-            "hotunplug_multifunc_device_test",
-            "balloon_compatible_test",
             "change_mac_address_test",
             "boot_with_vhost_macvtap_test",
             "boot_with_qemu_macvtap_test",
         ],
     ),
-    (
-        "tier3",
-        "Tier 3 (stress / destructive)",
+    "multi-device": (
+        "Multiple PF/VF devices",
         [
-            "hotplug_and_hotunplug_500_times_test",
-            "start_shutdown_with_device_100_times_test",
-            "create_destroy_guest_with_device_100_times_test",
+            "pf_vfs_test",
+            "boot_multidomain_test",
+            "boot_multi_nic_test",
+            "hotplug_multi_nic_test",
+            "hotunplug_multi_nic_test",
+        ],
+    ),
+    "sriov-basic": ("Basic SR-IOV", ["create_max_vfs_test"]),
+    "sriov-max-vfs": ("Max VFs", ["boot_with_max_vfs_test"]),
+    "sriov-stress": (
+        "SR-IOV stress",
+        [
             "repeatedly_create_and_disable_vf_test",
             "check_memory_leaks_test",
             "remove_pf_driver_while_vf_is_used",
@@ -408,19 +420,73 @@ TEST_LOOPS = [
             "change_vf_number_while_another_vf_is_unbound",
             "change_vf_number_while_another_vf_is_used",
             "load_and_unload_device_driver_test",
+        ],
+    ),
+    # Tiers
+    "tier1": (
+        "Tier 1 (smoke)",
+        [
+            "network-smoke",
+            "pci-lifecycle",
+            "pci-hotplug",
+            "multi-device",
+            "pci-validation",
+        ],
+    ),
+    "tier2": (
+        "Tier 2 (functional)",
+        [
+            "sriov-basic",
+            "boot_with_specified_addr_device",
+            "pci-multifunction",
+            "balloon_compatible_test",
+            "network-configuration",
+        ],
+    ),
+    "tier3": (
+        "Tier 3 (stress / destructive)",
+        [
+            "pci-stress",
+            "sriov-stress",
             "hotunplug_and_hotplug_vfio_device_after_hotunplug_virtio_device",
         ],
     ),
-    (
-        "hugepage",
-        "Hugepage",
+    # GPU
+    "gpu-core": (
+        "GPU core lifecycle (any GPU mode)",
         [
-            "hugepage_2M_test",
-            "hugepage_1G_test",
+            "boot_test",
+            "reboot_test",
+            "shutdown_test",
+            "vfio_repeated_device_use_test",
         ],
     ),
-    (
-        "migration",
+    "gpu-hotplug": (
+        "GPU hotplug (mdev cannot hotplug)",
+        ["hotplug_test", "hotunplug_test"],
+    ),
+    "gpu-platform": (
+        "GPU platform checks - Grace ATS, large BAR (opt-in)",
+        ["ats_property_test", "bar_alignment_test"],
+    ),
+    "gpu-pf": (
+        "GPU PF passthrough",
+        [
+            "gpu-core",
+            "gpu-hotplug",
+            "pci-configuration",
+            "disable_rombar_test",
+        ],
+    ),
+    "vgpu": ("SR-IOV vGPU", ["gpu-core", "gpu-hotplug"]),
+    "mdev-vgpu": ("Mediated-device vGPU (no hotplug)", ["gpu-core"]),
+    "gpu-stress": (
+        "GPU lifecycle + stress (pf / vgpu)",
+        ["gpu-core", "gpu-hotplug", "hotplug-repeat", "pci-stress"],
+    ),
+    # Device-specific
+    "hugepage": ("Hugepage", ["hugepage_2M_test", "hugepage_1G_test"]),
+    "migration": (
         "Live migration",
         [
             "live_migrate_no_device",
@@ -432,8 +498,7 @@ TEST_LOOPS = [
             "live_migrate_after_hotplug_hotunplug_device",
         ],
     ),
-    (
-        "migration-vgpu",
+    "migration-vgpu": (
         "Live migration (NVIDIA SR-IOV vGPU)",
         [
             "live_migrate_with_device",
@@ -442,8 +507,7 @@ TEST_LOOPS = [
             "live_migrate_after_hotplug_hotunplug_device",
         ],
     ),
-    (
-        "migration-failover",
+    "migration-failover": (
         "Live migration (failover VF)",
         [
             "live_migrate_with_failover_vf",
@@ -454,8 +518,7 @@ TEST_LOOPS = [
             "live_migrate_with_two_failover_vfs_two_pfs",
         ],
     ),
-    (
-        "failover",
+    "failover": (
         "Failover VF",
         [
             "boot_with_failover_vf_test",
@@ -464,8 +527,7 @@ TEST_LOOPS = [
             "hotunplug_failover_vf_and_virtio_device_test",
         ],
     ),
-    (
-        "iommu",
+    "iommu": (
         "IOMMU",
         [
             "intel_iommu_test",
@@ -474,8 +536,7 @@ TEST_LOOPS = [
             "vfio_inclusive_group_and_virtio_iommu_test",
         ],
     ),
-    (
-        "nvme",
+    "nvme": (
         "NVMe",
         [
             "boot_test",
@@ -486,10 +547,8 @@ TEST_LOOPS = [
             "hotunplug_test",
             "hotplug_and_hotunplug_test",
         ],
-        {"feature": "pf"},
     ),
-    (
-        "intx",
+    "intx": (
         "INTx",
         [
             "INTx_test",
@@ -500,8 +559,7 @@ TEST_LOOPS = [
             "INTx_hotunplug_test",
         ],
     ),
-    (
-        "multi-pf",
+    "multi-pf": (
         "Multi-PF (requires 2+ ports)",
         [
             "boot_multidomain_test",
@@ -511,6 +569,62 @@ TEST_LOOPS = [
             "suspend_resume_test",
             "intel_iommu_test",
         ],
-        {"feature": "pf", "min_ports": 2},
     ),
-]
+}
+
+# Loops that only make sense for one --feature value.
+LOOP_FEATURE = {
+    "gpu-pf": "pf",
+    "vgpu": "vgpu",
+    "mdev-vgpu": "mdev_vgpu",
+    "migration-vgpu": "vgpu",
+    "nvme": "pf",
+    "multi-pf": "pf",
+}
+
+# Loops that need a device with more than one address in device_addr.
+LOOP_MIN_PORTS = {"multi-pf": 2}
+
+# Building blocks: usable inside other loops, but not offered as --test_loop.
+INTERNAL_LOOPS = {
+    "pci-lifecycle",
+    "pci-hotplug",
+    "pci-validation",
+    "pci-configuration",
+    "pci-multifunction",
+    "pci-stress",
+    "hotplug-repeat",
+    "gpu-core",
+    "gpu-hotplug",
+}
+
+_TEST_NAMES = {name for name, _desc in TEST_LIST}
+
+
+def resolve_loop(name, seen=()):
+    """Expand loop names into the ordered, de-duplicated test list."""
+    if name in seen:
+        raise ValueError("loop cycle: %s" % " -> ".join(seen + (name,)))
+    tests = []
+    for item in LOOPS[name][1]:
+        found = resolve_loop(item, seen + (name,)) if item in LOOPS else (item,)
+        tests += [t for t in found if t not in tests]
+    return tests
+
+
+for _loop in LOOPS:
+    for _test in resolve_loop(_loop):
+        if _test not in _TEST_NAMES:
+            raise ValueError("loop %s: unknown test %s" % (_loop, _test))
+
+
+def _entry(name):
+    constraints = {}
+    if name in LOOP_FEATURE:
+        constraints["feature"] = LOOP_FEATURE[name]
+    if name in LOOP_MIN_PORTS:
+        constraints["min_ports"] = LOOP_MIN_PORTS[name]
+    return (name, LOOPS[name][0], resolve_loop(name), constraints)
+
+
+TEST_LOOPS = [_entry(name) for name in LOOPS if name not in INTERNAL_LOOPS]
