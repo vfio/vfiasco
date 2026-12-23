@@ -73,7 +73,10 @@ def run(
                 "============================ %d ============================"
                 % (count + 1)
             )
-            host.create_vf(device_name, 1)
+            if feature == "vgpu":
+                host.get_test_device_list(feature, device_name, numpfs, numvfs)
+            elif feature != "mdev_vgpu":
+                host.create_vf(device_name, 1)
             vm.start_domain()
     except Exception as error:
         log.error("Test failed as %s" % error)

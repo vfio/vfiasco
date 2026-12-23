@@ -92,6 +92,18 @@ from tests import (
 from utils import commands, config, files, paths, process
 
 
+def feature_geometry(feature, pf_numvfs=0, vf_numvfs=1):
+    if feature == "pf":
+        return 1, pf_numvfs
+    if feature == "vf":
+        return 0, vf_numvfs
+    if feature == "vgpu":
+        return 0, 1
+    if feature == "mdev_vgpu":
+        return 1, 0
+    return 0, 0
+
+
 def get_cfg_dict(domain):
     cfg_dict = config.config_parser(["host_devices.ini", "domains.ini", "vfiasco.ini"])
     cfg_dict = config.update_dict(cfg_dict, "domain", domain)
@@ -298,18 +310,7 @@ def vm_install_scsi_disk_test(
 
 def boot_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
-    if feature == "mdev_vgpu":
-        numpfs = 1
-        numvfs = 0
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_boot_a_domain_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -341,18 +342,7 @@ def boot_test(feature, device_name, domain, machine_type, bios):
 
 def ats_property_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
-    if feature == "mdev_vgpu":
-        numpfs = 1
-        numvfs = 0
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_ats_property_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -384,18 +374,7 @@ def ats_property_test(feature, device_name, domain, machine_type, bios):
 
 def bar_alignment_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
-    if feature == "mdev_vgpu":
-        numpfs = 1
-        numvfs = 0
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_bar_alignment_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -427,12 +406,7 @@ def bar_alignment_test(feature, device_name, domain, machine_type, bios):
 
 def io_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_io_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -464,12 +438,7 @@ def io_test(feature, device_name, domain, machine_type, bios):
 
 def fio_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_fio_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -585,18 +554,7 @@ def boot_with_hostdev_and_virtual_nic_test(
 
 def reboot_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
-    if feature == "mdev_vgpu":
-        numpfs = 1
-        numvfs = 0
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_reboot_a_domain_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -628,12 +586,7 @@ def reboot_test(feature, device_name, domain, machine_type, bios):
 
 def numa_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     numa_test_result = case_numa_compatible_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -665,12 +618,7 @@ def numa_test(feature, device_name, domain, machine_type, bios):
 
 def one_domain_large_memory_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     memory_output = int(
         re.findall(r"\d+", commands.getoutput("grep MemTotal '/proc/meminfo'"))[0]
     )
@@ -707,18 +655,7 @@ def one_domain_large_memory_test(feature, device_name, domain, machine_type, bio
 
 def shutdown_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
-    if feature == "mdev_vgpu":
-        numpfs = 1
-        numvfs = 0
+    numpfs, numvfs = feature_geometry(feature)
     shutdown_result = case_shutdown_a_domain_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -750,15 +687,9 @@ def shutdown_test(feature, device_name, domain, machine_type, bios):
 
 def hotplug_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature)
     hotplug_result = case_hotplug_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -790,15 +721,9 @@ def hotplug_test(feature, device_name, domain, machine_type, bios):
 
 def hotunplug_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature)
     hot_unplug_result = case_hotunplug_network_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -1707,12 +1632,9 @@ def hotplug_hotunplug_suspend_resume_test(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 1
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 2
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature, pf_numvfs=1, vf_numvfs=2)
     test_times = 3
     result = case_hotplug_hotunplug_suspend_resume.run(
         feature, device_name, domain, machine_type, bios, test_times, numpfs, numvfs
@@ -1747,12 +1669,9 @@ def hotplug_hotunplug_suspend_resume_test(
 
 def hotplug_and_hotunplug_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 2
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature, vf_numvfs=2)
     test_times = 3
     result = case_hotplug_and_hotunplug.run(
         feature, device_name, domain, machine_type, bios, test_times, numpfs, numvfs
@@ -1789,12 +1708,9 @@ def hotplug_and_hotunplug_reduce_lock_test(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature)
     test_times = 80
     process.run("ulimit -l 4115")
     result = case_hotplug_and_hotunplug.run(
@@ -1830,12 +1746,9 @@ def hotplug_and_hotunplug_100_times_test(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature)
     test_times = 100
     result = case_hotplug_and_hotunplug.run(
         feature, device_name, domain, machine_type, bios, test_times, numpfs, numvfs
@@ -1870,12 +1783,9 @@ def hotplug_and_hotunplug_500_times_test(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    if feature == "mdev_vgpu":
+        return "Cancel"
+    numpfs, numvfs = feature_geometry(feature)
     test_times = 500
     result = case_hotplug_and_hotunplug.run(
         feature, device_name, domain, machine_type, bios, test_times, numpfs, numvfs
@@ -1968,12 +1878,7 @@ def generate_invalid_num_vf_test(feature, device_name, domain, machine_type, bio
 
 def boot_with_specified_addr_device(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_boot_a_domain_with_specified_addr_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -2007,8 +1912,7 @@ def start_shutdown_with_device_100_times_test(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    numpfs = 0
-    numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_times = 100
     test_result = case_start_shutdown_with_device_many_times.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs, test_times
@@ -2983,12 +2887,7 @@ def boot_with_multifunction_device_test(
 
 def balloon_compatible_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_balloon_compatible_test.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -3020,12 +2919,7 @@ def balloon_compatible_test(feature, device_name, domain, machine_type, bios):
 
 def change_mac_address_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_change_network_device_mac_address.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -3179,12 +3073,7 @@ def hotunplug_multifunc_device_test(feature, device_name, domain, machine_type, 
 
 def check_network_status(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     check_network_status_result = case_check_network_status.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -3458,12 +3347,7 @@ def change_vf_number_while_another_vf_is_used(
 
 def import_vm_pxe_installation_xml(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     install_result = case_pxe_domain_install.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -3732,12 +3616,7 @@ def hotunplug_and_hotplug_vfio_device_after_hotunplug_virtio_device(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = (
         case_hotunplug_hotplug_vfio_device_after_hotunpluging_virtio_device.run(
             feature, device_name, domain, machine_type, bios, numpfs, numvfs
@@ -3771,12 +3650,7 @@ def hotunplug_and_hotplug_vfio_device_after_hotunplug_virtio_device(
 
 def boot_with_vhost_macvtap_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     macvtap_driver = "vhost"
     test_result = case_macvtap_test.run(
         feature, device_name, domain, machine_type, bios, macvtap_driver, numpfs, numvfs
@@ -3809,12 +3683,7 @@ def boot_with_vhost_macvtap_test(feature, device_name, domain, machine_type, bio
 
 def boot_with_qemu_macvtap_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     macvtap_driver = "qemu"
     test_result = case_macvtap_test.run(
         feature, device_name, domain, machine_type, bios, macvtap_driver, numpfs, numvfs
@@ -3847,12 +3716,7 @@ def boot_with_qemu_macvtap_test(feature, device_name, domain, machine_type, bios
 
 def disable_rombar_test(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     rombar_status = "off"
     test_result = case_disable_rombar_test.run(
         feature, device_name, domain, machine_type, bios, rombar_status, numpfs, numvfs
@@ -3887,15 +3751,7 @@ def disable_rombar_test(feature, device_name, domain, machine_type, bios):
 
 def live_migrate_with_device(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_live_migrate_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -3961,15 +3817,7 @@ def live_migrate_ping_pong_with_device(
 
 def live_migrate_with_device_iperf(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_live_migrate_with_device_iperf.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -4013,15 +3861,7 @@ def live_migrate_with_device_iperf(feature, device_name, domain, machine_type, b
 
 def cancel_live_migrate_with_device(feature, device_name, domain, machine_type, bios):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_cancel_live_migrate_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -4067,15 +3907,7 @@ def cancel_and_live_migrate_with_device(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_cancel_and_live_migrate_with_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
@@ -4121,15 +3953,7 @@ def live_migrate_after_hotplug_hotunplug_device(
     feature, device_name, domain, machine_type, bios
 ):
     log_file = get_log_file_path(feature, device_name, domain)
-    if feature == "pf":
-        numpfs = 1
-        numvfs = 0
-    if feature == "vf":
-        numpfs = 0
-        numvfs = 1
-    if feature == "vgpu":
-        numpfs = 0
-        numvfs = 1
+    numpfs, numvfs = feature_geometry(feature)
     test_result = case_live_migrate_after_hotplug_and_hotunplug_device.run(
         feature, device_name, domain, machine_type, bios, numpfs, numvfs
     )
