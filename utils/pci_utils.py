@@ -36,6 +36,11 @@ def is_net_device(device_address):
         return False
 
 
+def expected_iface_num(dev_num, is_nic):
+    """Guest iface count: NICs get dev_num + 1 (virtio + passthrough), else 1."""
+    return dev_num + 1 if is_nic else 1
+
+
 def get_nodedev_address(device_address):
     pci_handle = Pci(device_address)
     domain = pci_handle.get_pci_domain()
